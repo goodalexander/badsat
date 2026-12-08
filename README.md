@@ -71,7 +71,7 @@ Contracts, with [Foundry](https://book.getfoundry.sh):
 ```sh
 git clone --recursive https://github.com/goodalexander/badsat
 cd badsat/contracts
-forge test            # 38 tests
+forge test            # 39 tests
 forge test --gas-report
 ```
 
