@@ -280,6 +280,8 @@ Consequences, by construction:
 
 Aave lends deposits out; typically about three quarters is lent. If a withdrawal cannot be met in USDC, `redeem` and `merge` pay the shortfall in the Aave receipt token itself. The holder then owns a direct claim on Aave and can withdraw it as borrowers repay. Nobody waits on the contract.
 
+Aave also rounds receipt-token balances down, so the books can exceed the position by a few millionths of a dollar. Every payment is capped at what the position holds, and emptying it withdraws the whole balance; the dust stays with Aave. (Found by the mainnet-fork test.)
+
 ### 9.5 The guardian
 
 `unwind()`, callable only by `guardian`, permanently stops further supplying and withdraws as much of the Aave position as Aave can pay into plain USDC held by the contract. If Aave is short of cash it may be called again later to withdraw the rest; until then the remainder stays in Aave's receipt token and is paid out in kind as in 9.4. It cannot send funds anywhere, change any rate, or be replaced. Its purpose is to react if Aave is compromised. The worst a malicious guardian can do is switch the yield off.
@@ -412,19 +414,18 @@ You do not trust an oracle, a bridge or the deployer. Nobody decides the outcome
 3. Large transactions: 97 kB with 850 inputs, about 5.2 million gas for one input and 6.8 million for 20; the ceiling for one claim is about 165 kB.
 4. A fork from inside a full run: about 0.75 million gas of execution.
 5. Ancestry over 400 runs: about 29,000 gas.
-6. Mint, merge and redeem against a stand-in for Aave: about 380,000, 170,000 and 150,000 gas.
+6. Mint, merge and redeem against the real Aave v3 pool and USDC on a mainnet fork: about 435,000, 92,000 and 107,000 gas. On 999,000 USDC over 30 days Aave paid 2,563.39 USDC of interest; the YES holder received 1,922.54 (75.0%) and the protocol 640.85 (25.0%).
 
 **Must still be measured**
 
 1. `openClaim` for transactions above 165 kB, once `uploadTx` exists.
-2. Mint, merge and redeem with the real Aave calls, on a mainnet fork.
 
 **Must be tested**
 
 1. The transaction parser, signature hash and signature check against every historical P2PK spend on Bitcoin, which supplies thousands of real vectors, including every hash type that has occurred.
 2. Header rules against every real retarget boundary, and against recorded stale blocks and reorganisations.
 3. The claim and series state machines, including lapse, failure, retry, the `D` rule and the rival flag.
-4. Yield accounting on a mainnet fork: interest accrual, the 25% split, loss, the in-kind payout when Aave is illiquid, and `unwind`.
+4. Yield accounting on a mainnet fork: interest accrual and the 25% split are tested on real Aave. A loss, the in-kind payout when Aave is illiquid, and `unwind` are tested against a stand-in only, since they cannot be produced on a copy of mainnet without changing Aave's state by hand.
 5. The list derivation code, run independently by at least two parties, with matching roots, and compared entry by entry against Lerner's and Lopp's lists.
 6. For GENESIS: every output currently paid to the genesis key, by script form, to confirm that the two supported forms cover them and to find any in SegWit form.
 7. Base rates from chain history: how many CANARY outputs, and how many SATOSHI-1K outputs, were spent in each past year. This sets expectations for price and tests whether 20 is the right threshold.

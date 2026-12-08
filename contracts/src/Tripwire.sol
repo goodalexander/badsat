@@ -496,8 +496,7 @@ contract Tripwire {
         uint256 liquid = usdc.balanceOf(address(aToken));
         uint256 w = bal < liquid ? bal : liquid;
         if (w > 0) {
-            pool.withdraw(address(usdc), w, address(this));
-            idleCollateral += w;
+            idleCollateral += pool.withdraw(address(usdc), w == bal ? type(uint256).max : w, address(this));
         }
     }
 
@@ -515,9 +514,13 @@ contract Tripwire {
         }
         uint256 rest = amount - fromIdle;
         if (rest == 0) return;
+        // Aave rounds receipt-token balances down, so the books can exceed the position by a few
+        // units of the smallest denomination. Pay what the position holds; the dust stays with Aave.
+        uint256 held = aToken.balanceOf(address(this));
+        if (rest > held) rest = held;
         uint256 liquid = usdc.balanceOf(address(aToken));
         uint256 w = rest < liquid ? rest : liquid;
-        if (w > 0) pool.withdraw(address(usdc), w, to);
+        if (w > 0) pool.withdraw(address(usdc), w == held ? type(uint256).max : w, to);
         if (rest > w) aToken.transfer(to, rest - w);
     }
 

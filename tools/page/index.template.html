@@ -255,7 +255,7 @@
     return false;
 }</pre>
 
-<h3>What the 39 tests prove</h3>
+<h3>What the 40 tests prove</h3>
 <ul>
 <li><strong>On real Bitcoin data from our own node:</strong> the 2009 signature above verifies, and a one-bit change to the key, the transaction or the signature makes it fail. 4,000 real 2009 and 2010 headers relay, and bad proof of work, wrong difficulty or bad timestamps are refused.</li>
 <li><strong>The YES path, end to end:</strong> that real spend, placed in test blocks, is claimed and paid: the winner gets principal plus 75% of interest, the protocol 25%, the prover and relayers the bounty, to the cent.</li>
@@ -264,6 +264,7 @@
 <li><strong>The 20-coin rule:</strong> proving the same coin twice counts once.</li>
 <li><strong>A quantum-style sweep:</strong> a 97 kB transaction with 850 old-style inputs. Proving 20 of them in one claim costs about 6.8 million gas, well inside Ethereum's limit. Anything Bitcoin relays normally, up to 100 kB, can be proven.</li>
 <li><strong>Answering forks cheaply:</strong> a fork from deep inside a batch of headers resends at most 144 old headers, so the honest answer always fits in one transaction.</li>
+<li><strong>On the real Aave, on a copy of Ethereum mainnet:</strong> a million USDC deposited and 30 days of real interest, 2,563 USDC. The YES holder got exactly 75% of it, the protocol 25%, the prover and relayer the whole bounty. This test caught a real bug the stand-in could not: Aave rounds balances down by a fraction of a cent, which blocked the last withdrawal. Fixed.</li>
 <li><strong>Bad days at Aave:</strong> if it runs out of cash, holders are paid in kind; after a loss, the protocol earns nothing until the loss is made back.</li>
 </ul>
 <p>Every test vector can be rebuilt from a Bitcoin node with two scripts in the repository, byte for byte.</p>
@@ -273,15 +274,15 @@
 <div class="tblwrap"><table class="tbl cards cost">
 <thead><tr><th>Action</th><th class="n">Gas</th><th class="n">Today</th><th class="n">Busy day</th></tr></thead>
 <tbody>
-<tr><td data-label="">Buy in: deposit USDC, get YES and NO</td><td data-label="Gas" class="n">382k</td><td data-label="Today" class="n">$0.09</td><td data-label="Busy day" class="n">$5.50</td></tr>
-<tr><td data-label="">Cash out after settlement</td><td data-label="Gas" class="n">152k</td><td data-label="Today" class="n">$0.04</td><td data-label="Busy day" class="n">$2.20</td></tr>
-<tr><td data-label="">Swap a YES and a NO back for 1 USDC</td><td data-label="Gas" class="n">172k</td><td data-label="Today" class="n">$0.04</td><td data-label="Busy day" class="n">$2.50</td></tr>
+<tr><td data-label="">Buy in: deposit USDC, get YES and NO</td><td data-label="Gas" class="n">435k</td><td data-label="Today" class="n">$0.11</td><td data-label="Busy day" class="n">$6.20</td></tr>
+<tr><td data-label="">Cash out after settlement</td><td data-label="Gas" class="n">107k</td><td data-label="Today" class="n">$0.03</td><td data-label="Busy day" class="n">$1.50</td></tr>
+<tr><td data-label="">Swap a YES and a NO back for 1 USDC</td><td data-label="Gas" class="n">92k</td><td data-label="Today" class="n">$0.02</td><td data-label="Busy day" class="n">$1.30</td></tr>
 <tr><td data-label="">Check one Satoshi signature</td><td data-label="Gas" class="n">72k</td><td data-label="Today" class="n">$0.02</td><td data-label="Busy day" class="n">$1.00</td></tr>
 <tr class="total"><td data-label="">A whole YES claim: commit, prove, finalise</td><td data-label="Gas" class="n">703k</td><td data-label="Today" class="n">$0.17</td><td data-label="Busy day" class="n">$10</td></tr>
 <tr><td data-label="">Relay one day of Bitcoin (144 headers)</td><td data-label="Gas" class="n">1.15M</td><td data-label="Today" class="n">$0.28</td><td data-label="Busy day" class="n">$16</td></tr>
 <tr><td data-label="">Relay a full year of Bitcoin</td><td data-label="Gas" class="n">420M</td><td data-label="Today" class="n">$100</td><td data-label="Busy day" class="n">$6,000</td></tr>
 </tbody></table></div>
-<p>The buy-in and cash-out figures use a stand-in for Aave; the real Aave calls add a few cents. Relayers are refunded 2 cents a header from the bounty pool if YES wins.</p>
+<p>Buy-in, swap and cash-out are measured against the real Aave pool and USDC contract on a copy of Ethereum mainnet. Relayers are refunded 2 cents a header from the bounty pool if YES wins.</p>
 
     </div>
   </div>
@@ -352,14 +353,13 @@
           <li>Bitcoin signature and transaction checks</li>
           <li>Header chain with forks and difficulty</li>
           <li>Market, tokens, claims, bounty</li>
-          <li>Aave yield with the 25% share</li>
-          <li>39 tests, 44 Lean theorems</li>
+          <li>Aave yield with the 25% share, tested on real Aave</li>
+          <li>40 tests, 44 Lean theorems</li>
         </ul></div>
         <div class="todo"><h5>Not built yet</h5><ul>
           <li>Proofs for transactions over about 165 kB, which Bitcoin only mines with a miner's help</li>
           <li>Rolling into the next series in one step</li>
           <li>Signed approvals for one-click trading</li>
-          <li>A test against real Aave on a copy of mainnet</li>
           <li>The published SATOSHI-1K and CANARY lists</li>
         </ul></div>
         <div class="gate"><h5>Before real money</h5><ul>

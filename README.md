@@ -62,7 +62,7 @@ The full rules are in [`spec/badsat-spec.md`](spec/badsat-spec.md).
 | Relay 2,016 headers in one transaction | about 13.5M |
 | Fork from inside a full run (replays at most 144 headers) | about 0.75M |
 | Ancestry check across 400 runs | about 29k |
-| Mint / merge / redeem (Aave stand-in) | 382k / 172k / 152k |
+| Mint / merge / redeem (real Aave, mainnet fork) | 435k / 92k / 107k |
 
 ## Build and test
 
@@ -71,7 +71,8 @@ Contracts, with [Foundry](https://book.getfoundry.sh):
 ```sh
 git clone --recursive https://github.com/goodalexander/badsat
 cd badsat/contracts
-forge test            # 39 tests
+forge test            # 39 tests; the real-Aave test needs a mainnet RPC:
+FORK_URL=https://ethereum-rpc.publicnode.com forge test --match-contract AaveFork -vv
 forge test --gas-report
 ```
 
@@ -96,6 +97,7 @@ python3 tools/vectors/make_vectors.py --check   # every file must match
 - **NO path:** principal, interest and the bounty to NO holders.
 - **The last-minute fork:** a heavier private fork posted an hour before settlement freezes it for 24 hours. Answered, the claim pays. Unanswered, it fails.
 - **Thresholds:** proving the same coin twice counts once.
+- **Real Aave, on a mainnet fork:** 1,000,000 USDC in, 30 days of real interest (2,563 USDC): the YES holder gets exactly 75%, the protocol 25%, the bounty is paid in full. It caught a rounding bug the stand-in could not.
 - **Aave stress:** if Aave lacks cash, holders are paid in its receipt token. After a loss, the protocol earns nothing until the loss is recovered.
 
 ## Lean proofs
@@ -108,7 +110,7 @@ The proofs are about a model of the rules, not the Solidity. Not yet modelled: s
 
 **Built and tested:** everything above.
 
-**Not built yet:** `uploadTx` for transactions over about 165 kB (Bitcoin's standard limit is 100 kB); `roll` into the next series; `permit`; a test against real Aave on a mainnet fork; the published SATOSHI-1K and CANARY lists.
+**Not built yet:** `uploadTx` for transactions over about 165 kB (Bitcoin's standard limit is 100 kB); `roll` into the next series; `permit`; the published SATOSHI-1K and CANARY lists.
 
 **Before real money:** two independent security audits; tests against every historical P2PK spend; base rates from chain history to set the 20-coin threshold; legal review.
 

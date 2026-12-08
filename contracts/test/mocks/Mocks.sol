@@ -34,6 +34,7 @@ contract MockPool {
         aToken.poolMint(onBehalfOf, amount);
     }
     function withdraw(address, uint256 amount, address to) external returns (uint256) {
+        if (amount == type(uint256).max) amount = aToken.balanceOf(msg.sender);
         aToken.poolBurn(msg.sender, amount);
         aToken.send(usdc, to, amount);
         return amount;
