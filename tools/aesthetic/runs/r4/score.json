@@ -1,0 +1,80 @@
+{
+ "scores": {
+  "house_match": 9,
+  "typography": 8,
+  "diagrams": 7,
+  "layout": 8,
+  "phone": 7,
+  "polish": 7
+ },
+ "overall": 77,
+ "verdict": "The page still reads as a separate research template because of its exhibit treatment, long mobile front matter, and code samples that cut off mid-line.",
+ "fixes": [
+  {
+   "severity": "high",
+   "where": "badsat-phone-08.png and badsat-desktop-05.png \u2014 Solidity sample; badsat-phone-10.png \u2014 Lean sample",
+   "problem": "Long lines disappear at the right edge, with no visible cue that there is more to read; the Solidity declaration also runs into the edge on desktop.",
+   "fix": "Reflow the source at argument and clause boundaries to fit the article column, and set the code containers to max-inline-size: 100%; min-inline-size: 0; overflow-x: auto as a fallback."
+  },
+  {
+   "severity": "high",
+   "where": "badsat-phone-01.png and badsat-phone-02.png \u2014 opening transaction exhibit and contents list",
+   "problem": "The full hex dump and twelve stacked contents rows delay the first section well past the opening screen.",
+   "fix": "On narrow screens, keep the highlighted signature excerpt and its field labels visible, put the full hex dump behind a native details disclosure, and collapse the existing contents list under a single ruled 'Contents' row."
+  },
+  {
+   "severity": "medium",
+   "where": "badsat-phone-05.png and badsat-desktop-03.png \u2014 payout row in 'One side is paid'",
+   "problem": "The unbroken payout formula forces 'Each winning token' into a three-line sliver.",
+   "fix": "Give this row a stacked layout with the label above the amount and a 4px gap; leave the shorter bounty rows in two columns."
+  },
+  {
+   "severity": "medium",
+   "where": "badsat-phone-06.png \u2014 claim timeline; badsat-phone-07.png \u2014 parent and jump pointer diagram",
+   "problem": "The timeline spends most of its height on empty space while the late events crowd together in tiny type; the phone pointer diagram drops the desktop fork callout.",
+   "fix": "Use a labeled break in the mobile timeline between the opening and late events, reserving room for annotations at 13px or larger. Add the existing fork callout beside Run 6 in the mobile diagram and connect it with the same dashed rule used on desktop."
+  },
+  {
+   "severity": "medium",
+   "where": "badsat-desktop-01.png through badsat-desktop-04.png \u2014 exhibit headers and captions",
+   "problem": "The sequence starts with 'EXHIBIT 1' and then restarts at 'FIGURE 1'; right-aligned titles and separate red takeaway labels introduce a caption system not used in the reference article.",
+   "fix": "Use one continuous 'EXHIBIT' sequence. Put each red IBM Plex Mono exhibit number at the start of a left-aligned figcaption below the art, with the existing title and takeaway in Jost."
+  },
+  {
+   "severity": "medium",
+   "where": "badsat-phone-03.png and badsat-desktop-02.png \u2014 connector between 'Checks the spend' and 'YES pays'",
+   "problem": "The final connector renders as a blank or nearly blank square, interrupting the flow.",
+   "fix": "Set the arrow to the near-black ink token explicitly on its cream badge rather than inheriting text color from the dark panel."
+  },
+  {
+   "severity": "low",
+   "where": "badsat-desktop-01.png \u2014 main headline",
+   "problem": "The headline leaves 'itself' alone on the second line.",
+   "fix": "Apply text-wrap: balance to the headline so the second line carries a phrase rather than a single word."
+  }
+ ],
+ "model": "openai/gpt-6.2-sol",
+ "usage": {
+  "prompt_tokens": 32857,
+  "completion_tokens": 997,
+  "total_tokens": 33854,
+  "cost": 0.092111,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 32854,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.092111,
+   "upstream_inference_prompt_cost": 0.082141,
+   "upstream_inference_completions_cost": 0.00997
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 116,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ }
+}

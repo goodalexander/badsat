@@ -1,0 +1,30 @@
+import Tripwire
+open Tripwire
+#print axioms Vault.solvent_of_noLoss
+#print axioms Vault.feeBounded_accrue
+#print axioms Vault.feeBounded_skim
+#print axioms Vault.net_skim
+#print axioms Vault.accrue_takes_at_most_quarter
+#print axioms Vault.deposit_not_charged
+#print axioms Vault.no_fee_below_highWater
+#print axioms Vault.noLoss_skim
+#print axioms Series.inv_run
+#print axioms Series.yes_absorbing
+#print axioms Series.no_absorbing
+#print axioms Series.resolveNo_blocked
+#print axioms Series.outcome_sound
+#print axioms no_finalize_within_D
+#print axioms finalize_sees_real_chain
+#print axioms without_D_rule_unsafe
+#print axioms walk_sound
+#print axioms walk_complete
+#print axioms walk_stops_above_fork
+#print axioms Lineage.periods_ok
+#print axioms Lineage.period_blocked
+#print axioms nodup_markClaims
+#print axioms markClaims_sound
+#print axioms repeated_proof_counts_once
+#print axioms count_le_proofs
+#print axioms bounty_conserved
+#print axioms refunds_full
+#print axioms relayer_capped

@@ -1,0 +1,13 @@
+# 83/100 (openai/gpt-6.2-sol)
+
+It reads like a goodalexander article until the oversized opening exhibit and dense technical labels make it feel like a separate research microsite.
+
+house_match 9 typography 9 diagrams 8 layout 8 phone 8 polish 8
+
+- **high** badsat-phone-01.png — Exhibit 1 signature: Five lines of red hexadecimal dominate the opening and push the caption and contents well below the lede. → Below 600px, show only the first and last eight hex characters in the collapsed exhibit, separated by an ellipsis; retain the full selectable signature inside the existing “View the raw transaction” disclosure.
+- **high** badsat-desktop-04.png — Exhibits 4 and 5: The timeline ticks and notes, pointer legend, and run labels are undersized relative to the figure width. → Set annotation and legend text to render at 13–14px at the desktop target width. Keep only the timeline ticks needed to orient the reader, and give the notes beside the last three markers separate lanes so the larger text fits.
+- **medium** badsat-phone-05.png and badsat-phone-06.png — Exhibit 4 vertical timeline: A long empty span remains between the opening marker and the late-window events even though the axis already shows a break. → Shorten the gap around the axis break in the mobile SVG, keeping the event labels at their current size and leaving enough space between the red fork note, the relay note, and finalisation.
+- **medium** badsat-phone-06.png and badsat-phone-07.png — Exhibit 5 jump-pointer diagram: Ten near-identical boxes make the phone figure tall and separate the jump arrows from the takeaway in the caption. → In the mobile SVG, replace runs 9–8, 5–4, and 2–1 with compact ellipsis markers on the parent chain. Preserve the fork attachment, every jump endpoint, and the legend.
+- **medium** badsat-phone-03.png, badsat-phone-04.png, and badsat-desktop-03.png — The money opening paragraph and Exhibit 3: The prose says the deposit is 1 USDC, while the exhibit leads with 1.001 USDC; the reader has to reconcile the two amounts. → State the split at first mention: “You deposit 1.001 USDC: 1 USDC in collateral and 0.001 USDC for the bounty.”
+- **low** badsat-phone-11.png — Status group headings: The gap before each new group is too similar to the gap between ordinary list rows, so the three categories read as one continuous checklist. → On phone, add 20px of top margin between status groups and keep each heading 8px above its first row; retain the existing hairlines between rows.
+- **low** badsat-desktop-04.png — final paragraph before Exhibit 5: The paragraph ends with “up.” stranded on its own line. → Change “however many forks pile up” to “even with many forks” and verify the wrap at the 1440px target width.

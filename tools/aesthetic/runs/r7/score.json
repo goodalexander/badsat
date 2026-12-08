@@ -1,0 +1,86 @@
+{
+ "scores": {
+  "house_match": 8,
+  "typography": 8,
+  "diagrams": 7,
+  "layout": 8,
+  "phone": 7,
+  "polish": 7
+ },
+ "overall": 75,
+ "verdict": "The page reads as a separate research template within the broadsheet, most visibly in the article navigation, the dense opening exhibit, and the uneven mobile tables.",
+ "fixes": [
+  {
+   "severity": "high",
+   "where": "badsat-desktop-02.png and badsat-phone-02.png \u2014 Exhibit 2 payout step",
+   "problem": "The heading says \u201cAFTER 7 DAYS\u201d even though the payout also depends on a 24-hour period without a chain switch, which can push settlement past day seven.",
+   "fix": "Change the heading to \u201cAFTER THE CHALLENGE WINDOW\u201d and make the first condition explicit: \u201cThe 7-day window has closed and at least 24 hours have passed since the last chain switch.\u201d"
+  },
+  {
+   "severity": "high",
+   "where": "badsat-phone-08.png \u2014 What it costs to use, gas and fee rows",
+   "problem": "GAS, TODAY, and BUSY DAY shift horizontally from row to row, making prices harder to compare.",
+   "fix": "Give every mobile metrics row the same grid-template-columns: repeat(3, minmax(0, 1fr)); keep each label above its value and apply font-variant-numeric: tabular-nums to the values."
+  },
+  {
+   "severity": "medium",
+   "where": "badsat-phone-04.png and badsat-phone-05.png \u2014 What each side earns, DOES and GETS rows",
+   "problem": "Wrapped values return to the left margin under the field label, breaking the alignment of the entries.",
+   "fix": "Replace the inline labels with a two-column grid using grid-template-columns: 3rem minmax(0, 1fr) and column-gap: 0.75rem so every continuation line stays beneath its value."
+  },
+  {
+   "severity": "medium",
+   "where": "badsat-desktop-01.png and badsat-phone-01.png \u2014 Exhibit 1 transaction panel",
+   "problem": "The opening figure asks readers to scan an undifferentiated wall of hex before they reach the explanation of what matters.",
+   "fix": "Put the existing SPENDS, SIGNATURE, OUTPUT 1, and OUTPUT 2 annotations first, show a short red signature excerpt, and put the full byte string in a collapsed \u201cVIEW RAW TRANSACTION\u201d disclosure. Keep the full string selectable and allow it to wrap within the panel."
+  },
+  {
+   "severity": "medium",
+   "where": "badsat-desktop-01.png and badsat-phone-01.png \u2014 primary masthead navigation",
+   "problem": "The page uses the home navigation rather than the article navigation; on phone, the extra TRADE IDEAS link leaves ARCHIVE alone on a second line.",
+   "fix": "Use the shared article masthead variant shown in the reference, with COMMENTARY, MODELS, API, VIDEO, and ARCHIVE. Keep the existing mobile type size and gutters rather than shrinking the labels."
+  },
+  {
+   "severity": "medium",
+   "where": "badsat-phone-02.png \u2014 Exhibit 2 connector from Relays the headers to Checks the spend",
+   "problem": "The down arrow is nearly swallowed by the dark panel edge, interrupting the sequence.",
+   "fix": "Center each connector on its divider in a 20px square paper-colored badge with an ink arrow. Give the badge position: absolute and a z-index above both neighboring panels, and reserve enough padding that it does not touch either label."
+  },
+  {
+   "severity": "low",
+   "where": "badsat-desktop-01.png and badsat-desktop-06.png \u2014 contents item 09 and its destination heading",
+   "problem": "The contents calls the destination \u201cLean proofs,\u201d but the section is headed \u201cThe rules, machine-checked.\u201d",
+   "fix": "Use \u201cThe rules, machine-checked\u201d in both desktop and mobile contents, keeping the existing anchor."
+  },
+  {
+   "severity": "low",
+   "where": "badsat-desktop-07.png and badsat-phone-11.png \u2014 Read the code link rows",
+   "problem": "The destinations look like static headings because they lack the link cues used elsewhere on the site.",
+   "fix": "Keep the ruled rows and full-row hit areas, but add a trailing arrow to each link and underline the link title on hover and keyboard focus."
+  }
+ ],
+ "model": "openai/gpt-6.2-sol",
+ "usage": {
+  "prompt_tokens": 32854,
+  "completion_tokens": 1132,
+  "total_tokens": 33986,
+  "cost": 0.0934535,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 32851,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.0934535,
+   "upstream_inference_prompt_cost": 0.0821335,
+   "upstream_inference_completions_cost": 0.01132
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 109,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ }
+}

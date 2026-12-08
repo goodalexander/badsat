@@ -1,0 +1,243 @@
+{
+ "page": "http://127.0.0.1:8955/badsat/",
+ "refs": {
+  "home": "https://goodalexander.com/",
+  "article": "https://goodalexander.com/commentary/war-trade-deep-dive-crypto-update/"
+ },
+ "tiles": [
+  {
+   "page": "badsat",
+   "viewport": "desktop",
+   "tile": 1,
+   "of": 7,
+   "file": "badsat-desktop-01.png",
+   "full_height": 12397,
+   "horizontal_overflow": false
+  },
+  {
+   "page": "badsat",
+   "viewport": "desktop",
+   "tile": 2,
+   "of": 7,
+   "file": "badsat-desktop-02.png",
+   "full_height": 12397,
+   "horizontal_overflow": false
+  },
+  {
+   "page": "badsat",
+   "viewport": "desktop",
+   "tile": 3,
+   "of": 7,
+   "file": "badsat-desktop-03.png",
+   "full_height": 12397,
+   "horizontal_overflow": false
+  },
+  {
+   "page": "badsat",
+   "viewport": "desktop",
+   "tile": 4,
+   "of": 7,
+   "file": "badsat-desktop-04.png",
+   "full_height": 12397,
+   "horizontal_overflow": false
+  },
+  {
+   "page": "badsat",
+   "viewport": "desktop",
+   "tile": 5,
+   "of": 7,
+   "file": "badsat-desktop-05.png",
+   "full_height": 12397,
+   "horizontal_overflow": false
+  },
+  {
+   "page": "badsat",
+   "viewport": "desktop",
+   "tile": 6,
+   "of": 7,
+   "file": "badsat-desktop-06.png",
+   "full_height": 12397,
+   "horizontal_overflow": false
+  },
+  {
+   "page": "badsat",
+   "viewport": "desktop",
+   "tile": 7,
+   "of": 7,
+   "file": "badsat-desktop-07.png",
+   "full_height": 12397,
+   "horizontal_overflow": false
+  },
+  {
+   "page": "badsat",
+   "viewport": "phone",
+   "tile": 1,
+   "of": 11,
+   "file": "badsat-phone-01.png",
+   "full_height": 18059,
+   "horizontal_overflow": false
+  },
+  {
+   "page": "badsat",
+   "viewport": "phone",
+   "tile": 2,
+   "of": 11,
+   "file": "badsat-phone-02.png",
+   "full_height": 18059,
+   "horizontal_overflow": false
+  },
+  {
+   "page": "badsat",
+   "viewport": "phone",
+   "tile": 3,
+   "of": 11,
+   "file": "badsat-phone-03.png",
+   "full_height": 18059,
+   "horizontal_overflow": false
+  },
+  {
+   "page": "badsat",
+   "viewport": "phone",
+   "tile": 4,
+   "of": 11,
+   "file": "badsat-phone-04.png",
+   "full_height": 18059,
+   "horizontal_overflow": false
+  },
+  {
+   "page": "badsat",
+   "viewport": "phone",
+   "tile": 5,
+   "of": 11,
+   "file": "badsat-phone-05.png",
+   "full_height": 18059,
+   "horizontal_overflow": false
+  },
+  {
+   "page": "badsat",
+   "viewport": "phone",
+   "tile": 6,
+   "of": 11,
+   "file": "badsat-phone-06.png",
+   "full_height": 18059,
+   "horizontal_overflow": false
+  },
+  {
+   "page": "badsat",
+   "viewport": "phone",
+   "tile": 7,
+   "of": 11,
+   "file": "badsat-phone-07.png",
+   "full_height": 18059,
+   "horizontal_overflow": false
+  },
+  {
+   "page": "badsat",
+   "viewport": "phone",
+   "tile": 8,
+   "of": 11,
+   "file": "badsat-phone-08.png",
+   "full_height": 18059,
+   "horizontal_overflow": false
+  },
+  {
+   "page": "badsat",
+   "viewport": "phone",
+   "tile": 9,
+   "of": 11,
+   "file": "badsat-phone-09.png",
+   "full_height": 18059,
+   "horizontal_overflow": false
+  },
+  {
+   "page": "badsat",
+   "viewport": "phone",
+   "tile": 10,
+   "of": 11,
+   "file": "badsat-phone-10.png",
+   "full_height": 18059,
+   "horizontal_overflow": false
+  },
+  {
+   "page": "badsat",
+   "viewport": "phone",
+   "tile": 11,
+   "of": 11,
+   "file": "badsat-phone-11.png",
+   "full_height": 18059,
+   "horizontal_overflow": false
+  },
+  {
+   "page": "ref-home",
+   "viewport": "desktop",
+   "tile": 1,
+   "of": 2,
+   "file": "ref-home-desktop-01.png",
+   "full_height": 4137,
+   "horizontal_overflow": false
+  },
+  {
+   "page": "ref-home",
+   "viewport": "desktop",
+   "tile": 2,
+   "of": 2,
+   "file": "ref-home-desktop-02.png",
+   "full_height": 4137,
+   "horizontal_overflow": false
+  },
+  {
+   "page": "ref-home",
+   "viewport": "phone",
+   "tile": 1,
+   "of": 2,
+   "file": "ref-home-phone-01.png",
+   "full_height": 5625,
+   "horizontal_overflow": false
+  },
+  {
+   "page": "ref-home",
+   "viewport": "phone",
+   "tile": 2,
+   "of": 2,
+   "file": "ref-home-phone-02.png",
+   "full_height": 5625,
+   "horizontal_overflow": false
+  },
+  {
+   "page": "ref-article",
+   "viewport": "desktop",
+   "tile": 1,
+   "of": 2,
+   "file": "ref-article-desktop-01.png",
+   "full_height": 30604,
+   "horizontal_overflow": false
+  },
+  {
+   "page": "ref-article",
+   "viewport": "desktop",
+   "tile": 2,
+   "of": 2,
+   "file": "ref-article-desktop-02.png",
+   "full_height": 30604,
+   "horizontal_overflow": false
+  },
+  {
+   "page": "ref-article",
+   "viewport": "phone",
+   "tile": 1,
+   "of": 2,
+   "file": "ref-article-phone-01.png",
+   "full_height": 43519,
+   "horizontal_overflow": false
+  },
+  {
+   "page": "ref-article",
+   "viewport": "phone",
+   "tile": 2,
+   "of": 2,
+   "file": "ref-article-phone-02.png",
+   "full_height": 43519,
+   "horizontal_overflow": false
+  }
+ ]
+}

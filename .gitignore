@@ -1,0 +1,7 @@
+contracts/out/
+contracts/cache/
+lean/.lake/
+tools/aesthetic/runs/*/shots/
+__pycache__/
+.env
+.venv/

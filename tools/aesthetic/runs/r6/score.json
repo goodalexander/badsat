@@ -1,0 +1,80 @@
+{
+ "scores": {
+  "house_match": 8,
+  "typography": 8,
+  "diagrams": 7,
+  "layout": 7,
+  "phone": 7,
+  "polish": 8
+ },
+ "overall": 75,
+ "verdict": "The page reads as part of the broadsheet until the exhibits, where boxed panels, inline captions and dense phone tables make it feel like a separate publication.",
+ "fixes": [
+  {
+   "severity": "high",
+   "where": "badsat-desktop-04.png and badsat-phone-05.png \u2014 Exhibit 4 timeline",
+   "problem": "The hatched band runs through the chain switch, so it looks like one uninterrupted 24-hour countdown even though the copy says the clock restarts.",
+   "fix": "Split the band at the switch marker in both drawings. End the first segment with a restart tick and bracket only the second segment to the payout dot, labeled \u201824 h after the last switch\u2019."
+  },
+  {
+   "severity": "high",
+   "where": "badsat-phone-04.png, badsat-phone-05.png and badsat-phone-07.png \u2014 earnings and contracts tables",
+   "problem": "The desktop columns squeeze prose into narrow strips and split contract names such as HeaderStore across lines.",
+   "fix": "Below 480px, render each earnings row as a ruled entry with the role above two labeled lines. For the contracts table, put the unbroken name and right-aligned size on the first line and let the description span the full row below. Retain the column layouts on desktop."
+  },
+  {
+   "severity": "medium",
+   "where": "badsat-desktop-01.png through badsat-desktop-04.png and badsat-phone-01.png through badsat-phone-07.png \u2014 Exhibits 1\u20135 captions",
+   "problem": "The exhibit label is buried inline with a bold lead rather than standing on its own as in the reference article. On desktop, the short caption block also hugs the far-left edge of the wide panel, leaving a large jump back to the prose.",
+   "fix": "Use the article caption pattern: display the red IBM Plex Mono exhibit label as a block, then set the caption in regular Jost. Give wide exhibits a centered caption rail at the prose max-width on desktop; keep the full inner width on phone."
+  },
+  {
+   "severity": "medium",
+   "where": "badsat-phone-01.png \u2014 Exhibit 1 signature and caption",
+   "problem": "The phone figure shows only the signature, but the caption describes it as the full payment exactly as the node returns it. The separate SIGNATURE entry also repeats the heading above the hex.",
+   "fix": "Call the phone excerpt \u2018The signature from the block 170 transaction\u2019 and put the gas note immediately below the hex. Remove the redundant SIGNATURE entry on phone."
+  },
+  {
+   "severity": "medium",
+   "where": "badsat-phone-02.png, badsat-phone-03.png and badsat-phone-06.png \u2014 Exhibits 2 and 5",
+   "problem": "The settlement flow and jump-pointer diagram take up much of their respective tiles, while the jump-pointer run labels and legend remain small.",
+   "fix": "Reduce settlement-step padding to about 16px on phone and replace the boxed arrows with plain arrows on the divider. In the phone jump-pointer drawing, tighten the vertical run spacing, trim unused panel height and raise node and legend text to at least 12px at rendered size."
+  },
+  {
+   "severity": "medium",
+   "where": "badsat-desktop-06.png and badsat-phone-09.png \u2014 proof band, Ancestry/Checkpoint row and theorem counts",
+   "problem": "The dimmed ancestry explanation and tiny theorem counts are harder to read than the surrounding cream text, particularly on phone.",
+   "fix": "Use the regular light body color for the ancestry explanation; distinguish it with an \u2018Earlier design\u2019 label instead of dimming it. Set theorem counts in IBM Plex Mono at 12px minimum and check that the secondary text color reaches 4.5:1 contrast against the dark background."
+  },
+  {
+   "severity": "low",
+   "where": "badsat-phone-05.png \u2014 \u2018Claims and the last-minute fork\u2019 heading",
+   "problem": "The heading leaves \u2018fork\u2019 stranded on a line by itself at 390px.",
+   "fix": "Apply `text-wrap: balance` to the section headings and keep \u2018last-minute fork\u2019 together with a nonbreaking space between the words."
+  }
+ ],
+ "model": "openai/gpt-6.2-sol",
+ "usage": {
+  "prompt_tokens": 32556,
+  "completion_tokens": 1200,
+  "total_tokens": 33756,
+  "cost": 0.0933885,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 32553,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.0933885,
+   "upstream_inference_prompt_cost": 0.0813885,
+   "upstream_inference_completions_cost": 0.012
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 198,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ }
+}

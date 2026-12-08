@@ -1,0 +1,74 @@
+{
+ "scores": {
+  "house_match": 9,
+  "typography": 8,
+  "diagrams": 8,
+  "layout": 8,
+  "phone": 8,
+  "polish": 8
+ },
+ "overall": 82,
+ "verdict": "The seams show in the boxed technical exhibits, the jumps between desktop alignment grids, and the length of the stacked figures on phones.",
+ "fixes": [
+  {
+   "severity": "high",
+   "where": "badsat-desktop-04.png and badsat-phone-05.png\u2013badsat-phone-06.png \u2014 Exhibit 4 timeline",
+   "problem": "The hatched interval starts at the first switch, but the 24-hour clock restarts at the second marker; the phone drawing does not show that distinction clearly enough.",
+   "fix": "Keep the hatch for the full settlement hold, but draw a separate bracket from the second marker to finalisation on both versions and label it \u201c24 h after last switch.\u201d Use \u201cDay 7\u201d rather than \u201cD7\u201d for the nearest phone tick so it reads consistently with the event labels."
+  },
+  {
+   "severity": "medium",
+   "where": "badsat-desktop-04.png and badsat-phone-06.png \u2014 Exhibit 5 jump-pointer diagram",
+   "problem": "Two red paths converge on START, and on phone the omitted-run groups use the same dashed box style as the fork, making two different diagram conventions look alike.",
+   "fix": "Give the incoming red arrows separate landing points on START. Render the omitted-run groups as unboxed mono labels between the black arrows, reserving the dashed outline and connector for the fork."
+  },
+  {
+   "severity": "medium",
+   "where": "badsat-phone-02.png\u2013badsat-phone-03.png and badsat-phone-04.png \u2014 Exhibits 2 and 3",
+   "problem": "Stacking the panels preserves the desktop card padding, so each exhibit takes nearly a full phone tile before its caption; Exhibit 3 also strands \u201ccontract\u201d on its own line beside the \u201cin kind\u201d value.",
+   "fix": "Below 600px, set panel block padding to 16\u201320px and tighten list and row gaps to 6\u20138px without shrinking the text. Set the \u201cin kind\u201d row to one column on phone and place its value below the description so the sentence can use the full measure."
+  },
+  {
+   "severity": "medium",
+   "where": "badsat-desktop-01.png\u2013badsat-desktop-04.png and badsat-desktop-07.png \u2014 wide exhibits, Status, and Read the code",
+   "problem": "The breakout panels introduce a third left edge between the masthead and the article column, while their captions and section headings jump back to the prose edge.",
+   "fix": "Use the masthead's shared width and gutters for desktop breakouts and keep captions aligned to the prose column inside them. Apply that same wide wrapper to the Status and Read the code headings so each heading starts where its top rule starts."
+  },
+  {
+   "severity": "medium",
+   "where": "badsat-desktop-01.png \u2014 Exhibit 1 signature",
+   "problem": "The two full lines of red hex dominate the opening and compete with the headline.",
+   "fix": "Use the abbreviated signature already shown on phone as the default preview at every width, at 16px in IBM Plex Mono. Keep the full unbroken value in the existing raw-transaction disclosure."
+  },
+  {
+   "severity": "low",
+   "where": "badsat-desktop-05.png \u2014 smart-contract table; badsat-desktop-07.png \u2014 final What you trust bullet",
+   "problem": "The table splits the contract identifier into \u201cSpend\u201d and \u201cVerifier,\u201d and the trust bullet leaves \u201cin.\u201d alone on its last line.",
+   "fix": "Use \u201cSpendVerifier\u201d consistently and give the first table column enough width to display it with white-space: nowrap. Shorten the bullet to \u201cEach market\u2019s published list is fixed before anyone deposits.\u201d"
+  }
+ ],
+ "model": "openai/gpt-6.2-sol",
+ "usage": {
+  "prompt_tokens": 32745,
+  "completion_tokens": 1162,
+  "total_tokens": 33907,
+  "cost": 0.093481,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 32742,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.093481,
+   "upstream_inference_prompt_cost": 0.081861,
+   "upstream_inference_completions_cost": 0.01162
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 268,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ }
+}

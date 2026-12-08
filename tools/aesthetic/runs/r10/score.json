@@ -1,0 +1,74 @@
+{
+ "scores": {
+  "house_match": 9,
+  "typography": 9,
+  "diagrams": 8,
+  "layout": 8,
+  "phone": 8,
+  "polish": 9
+ },
+ "overall": 85,
+ "verdict": "The visible seams are the detached desktop captions and the vertical space taken up by stacked figures and repeated table labels on phone.",
+ "fixes": [
+  {
+   "severity": "high",
+   "where": "badsat-desktop-04.png, badsat-phone-05.png, and badsat-phone-06.png \u2014 Exhibit 4 timeline",
+   "problem": "The hatching starts at the private-fork marker and runs through the reset, so the 24-hour interval is easy to read from the wrong event; the phone version leaves the reader to infer its start.",
+   "fix": "Bracket the interval from the real-chain relay marker to finalisation and label it \u201c24 hours after the last switch\u201d on both versions. Use a thin unfilled line for the lead-in from the private-fork marker."
+  },
+  {
+   "severity": "medium",
+   "where": "badsat-desktop-01.png through badsat-desktop-04.png \u2014 captions for Exhibits 1\u20135",
+   "problem": "The wide figures start well to the left of their captions, which snap back to the prose column and look detached from the exhibits they describe.",
+   "fix": "Place each figcaption inside the same wide wrapper as its figure, align its left edge with the figure, and cap the caption text at the article measure. Keep 12\u201316px between the figure and its red exhibit label."
+  },
+  {
+   "severity": "medium",
+   "where": "badsat-phone-02.png through badsat-phone-04.png \u2014 settlement steps, market comparison, and payout panels",
+   "problem": "Desktop-style panel padding survives the switch to a single column, turning each comparison or sequence into a long scroll.",
+   "fix": "At the phone breakpoint, reduce panel block padding to 16\u201320px, tighten label-to-heading gaps to 6\u20138px, and keep settlement arrows centered on the shared dividers. Preserve the current text sizes."
+  },
+  {
+   "severity": "medium",
+   "where": "badsat-phone-08.png \u2014 gas-cost table",
+   "problem": "Repeating GAS, TODAY, and BUSY DAY in every row adds height and makes the prices harder to compare down the page.",
+   "fix": "Show one shared header above the numeric grid. Keep each action on a full-width line and place its figures below in the same three consistently aligned columns, with tabular numerals and a hairline between actions."
+  },
+  {
+   "severity": "medium",
+   "where": "badsat-phone-09.png \u2014 theorem summary and Lean code sample",
+   "problem": "The theorem counts occupy separate lines even though most row headings have room for them, and the code runs close to the right edge.",
+   "fix": "Place each theorem count beside its heading in a two-column grid, allowing it to wrap below only when needed. Give the code block a local overflow-x: auto container with min-inline-size: 0 so narrower screens do not force smaller type or page overflow."
+  },
+  {
+   "severity": "low",
+   "where": "badsat-desktop-05.png \u2014 contract table, SpendVerifier row",
+   "problem": "The contract name breaks into \u201cSpend\u201d and \u201cVerifier\u201d on desktop, while the phone tile presents it as the single identifier SpendVerifier.",
+   "fix": "Use the exact identifier on both layouts. Give the desktop name column max-content width with a 12\u201316px gap before the description so the identifier stays intact."
+  }
+ ],
+ "model": "openai/gpt-6.2-sol",
+ "usage": {
+  "prompt_tokens": 32745,
+  "completion_tokens": 903,
+  "total_tokens": 33648,
+  "cost": 0.090891,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 32742,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.090891,
+   "upstream_inference_prompt_cost": 0.081861,
+   "upstream_inference_completions_cost": 0.00903
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 81,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ }
+}
