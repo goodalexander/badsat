@@ -122,6 +122,50 @@ contract RegtestHeaderTest is HeaderTestBase {
         assertFalse(s.isUnder(b, 20, a));
     }
 
+    /// Worst case for an honest relayer: a fork from near the end of a full 2,016-header run.
+    /// With in-run checkpoints it resends at most 144 parent headers, not the whole run.
+    function test_fork_inside_full_run_replays_one_checkpoint() public {
+        HeaderStore.Ctx memory c0 = CP.regtest0();
+        bytes memory F = vm.readFileBinary("vectors/bin/reg_full.bin");
+        bytes memory G = vm.readFileBinary("vectors/bin/reg_fullfork.bin");
+        uint256 a = s.extend(0, 0, c0, "", A); // heights 1..30
+        HeaderStore.Ctx memory cA = s.applyAll(c0, A);
+        uint256 f = s.extend(a, 30, cA, "", F); // heights 31..2046, one full run
+        // the context after 13 x 144 = 1,872 of F's headers is stored as checkpoint 13
+        HeaderStore.Ctx memory ck = s.applyAll(cA, sub(F, 0, 1872));
+        assertEq(s.checkpointCtx(f, 13), keccak256(abi.encode(ck)));
+
+        // resending the whole run is refused: only the segment from the checkpoint is accepted
+        vm.expectRevert(HeaderStore.BadRun.selector);
+        s.extend(f, 30 + 2000, ck, F, G);
+        // a context that is not a stored checkpoint is refused
+        HeaderStore.Ctx memory off = s.applyAll(cA, sub(F, 0, 1871));
+        vm.expectRevert(HeaderStore.BadContext.selector);
+        s.extend(f, 30 + 2000, off, sub(F, 1871, 145), G);
+
+        bytes memory seg = sub(F, 1872, 144);
+        uint256 g = gasleft();
+        uint256 r = s.extend(f, 30 + 2000, ck, seg, G); // forks after height 2,030
+        uint256 used = g - gasleft();
+        emit log_named_uint("gas: fork from inside a full run, execution", used);
+        emit log_named_uint("gas: same, with calldata at 64 gas a byte", used + 64 * (seg.length + G.length + 1000));
+        assertLt(used + 64 * (seg.length + G.length + 1000) + 21_000, 4_000_000);
+        assertEq(s.best(), r);
+        assertTrue(s.isUnder(f, 2030, r));
+        assertFalse(s.isUnder(f, 2031, r));
+    }
+
+    /// A replayed segment that does not end on the stored context is refused, so headers
+    /// that link but are not the parent's own cannot be slipped in.
+    function test_fork_replay_must_match_stored_segment() public {
+        HeaderStore.Ctx memory c0 = CP.regtest0();
+        uint256 a = s.extend(0, 0, c0, "", A);
+        // B's first ten headers are A's; from height 11 B differs, so B as "A's headers" fails
+        bytes memory fake = abi.encodePacked(sub(A, 0, 10), sub(B, 0, 20));
+        vm.expectRevert(HeaderStore.BadContext.selector);
+        s.extend(a, 12, c0, fake, sub(B, 2, 1));
+    }
+
     function test_extending_best_is_not_a_switch() public {
         HeaderStore.Ctx memory c0 = CP.regtest0();
         uint256 a = s.extend(0, 0, c0, "", sub(A, 0, 20));

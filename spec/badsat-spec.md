@@ -2,7 +2,7 @@
 
 **A dollar-settled, proof-settled market on whether Satoshi-era bitcoin moves.**
 
-**Status, 8 December 2026: implemented and tested in this repository (`contracts/`), with gas measured. Not audited, not deployed. Not yet built: `uploadTx` for transactions over about 100 kB, `roll`, and `permit`. Section 14 lists what must still be measured and reviewed before deployment. No legal review has been done.**
+**Status, 8 December 2026: implemented and tested in this repository (`contracts/`), with gas measured. Not audited, not deployed. Not yet built: `uploadTx` for transactions over about 165 kB, `roll`, and `permit`. Section 14 lists what must still be measured and reviewed before deployment. No legal review has been done.**
 
 v1.2 changes from v1.1: header ancestry uses jump pointers, so the fork limit and the checkpoint advance are gone (section 7.3); interest accounting counts everything paid to holders (section 9.3); gas figures are measured, not estimated.
 
@@ -120,12 +120,14 @@ Because creation is open, anyone can create a series with a wrong list. Token sy
 2. Parse the transaction. In an `OUTPUT` series, require that the named input references the leaf's `(txid, output index)`. In a `KEY` series there is no such check: the leaf is the key, and step 5 binds the input to it.
 3. Compute the transaction ID as double SHA-256 of the bytes.
 4. Locate the signature in the input script at the offset the claimant names. It must be a single data push ending in a hash-type byte, with strict DER encoding, which Bitcoin has required of all signatures since BIP 66 in 2015. The contract does not interpret the rest of the script. This loses nothing: no enabled opcode can assemble a 70-byte signature from parts, so whatever the script does, the signature that satisfies `OP_CHECKSIG` appears in it verbatim.
-5. Rebuild the legacy signature hash: every input script emptied, this input's script replaced by the script being spent, the 4-byte hash type appended, hashed twice. In an `OUTPUT` series the script being spent is `<pubkey> OP_CHECKSIG`. In a `KEY` series the claimant states which of two forms the spent output had, and the contract builds it from the key: `<pubkey> OP_CHECKSIG`, or the pay-to-public-key-hash script `OP_DUP OP_HASH160 <hash> OP_EQUALVERIFY OP_CHECKSIG`, where the hash is RIPEMD-160 of SHA-256 of the key (both are precompiles). The signature verifies only against the form that was really spent. Hash type is handled as Bitcoin does: the low five bits select `ALL`, `NONE` or `SINGLE`, any other value behaves as `ALL`, and `0x80` is `ANYONECANPAY`. In the `SIGHASH_SINGLE` case where the input index exceeds the output count, the hash is the constant 1, and the contract checks the signature against 1.
+5. Rebuild the legacy signature hash: every input script emptied, this input's script replaced by the script being spent, the 4-byte hash type appended, hashed twice. In an `OUTPUT` series the script being spent is `<pubkey> OP_CHECKSIG`. In a `KEY` series the claimant states which of two forms the spent output had, and the contract builds it from the key: `<pubkey> OP_CHECKSIG`, or the pay-to-public-key-hash script `OP_DUP OP_HASH160 <hash> OP_EQUALVERIFY OP_CHECKSIG`, where the hash is RIPEMD-160 of SHA-256 of the key (both are precompiles). The signature verifies only against the form that was really spent. Hash type is handled as Bitcoin does: the low five bits select `ALL`, `NONE` or `SINGLE`, any other value behaves as `ALL`, and `0x80` is `ANYONECANPAY`. In the `SIGHASH_SINGLE` case where the input index exceeds the output count, the hash is the constant 1. In an `OUTPUT` series the contract checks the signature against 1, since the outpoint check already ties the input to the listed coin. In a `KEY` series it refuses this case: a signature over a constant fits any transaction, so it would not show the key was used for this one.
+
+The contract blanks the input scripts once per transaction and builds each input's message from that copy with three bulk memory copies (`MCOPY`), so proving many inputs of one transaction costs little more than proving one.
 6. Call `ecrecover` with both recovery values and require the result to equal the last 20 bytes of the Keccak-256 hash of the key's 64 coordinate bytes.
 
 **What a `KEY` proof shows.** A valid signature by the genesis key over an input of a transaction that Bitcoin confirmed. The contract does not see the output being spent; it relies on Bitcoin having accepted the transaction, and on the signature, which nobody else can make. Outputs paid to the key in SegWit form use a different signature hash and are not provable in this version; whether any exist is a pre-launch check (section 14).
 
-**Large transactions.** A spend may sit in a transaction of up to about 1 MB. `uploadTx` (not yet built) stores it in pieces of up to 24 kB as contract code (about 43 calls, around 200 million gas in total). `openClaim` then reads the pieces into one buffer, hashes it for the transaction ID, blanks the input scripts in place and hashes it again. Estimate: 5 to 8 million gas, under Ethereum's per-transaction cap of about 16.7 million. This case must be benchmarked before deployment (section 14); if it does not fit, a key holder could move a coin in a transaction too large to prove.
+**Large transactions.** A quantum sweep would likely batch hundreds of old coins into one transaction, so size matters. Measured, on transactions of P2PK-style inputs signed with a test key: one claim proves an input of a 97 kB transaction (850 inputs) for about 5.2 million gas, 20 of its inputs for about 6.8 million, and transactions up to about 165 kB fit under Ethereum's per-transaction cap of 2^24 gas, calldata included. Bitcoin's relay policy caps standard transactions at 100 kB, so any normally relayed spend can be proven. A miner can include non-standard transactions up to about 1 MB; a spend placed in one larger than about 165 kB could not be proven by this version. `uploadTx` (not yet built) would store a transaction in pieces as contract code and remove the calldata part of the cost; with a cheaper parser it should raise the ceiling to a few hundred kB. Hiding a spend this way needs a miner's deliberate cooperation, and is a known limit until then.
 
 ## 7. The Bitcoin header chain
 
@@ -133,11 +135,11 @@ Because creation is open, anyone can create a series with a wrong list. Token sy
 
 The contract stores one checkpoint at deployment: a header's hash, height, target, cumulative work, the 11 timestamps up to it and the first timestamp of its difficulty epoch. Together these are the *context* the next header is checked against.
 
-Headers are relayed in runs of 1 to 2,016. For each run it stores its parent run, the height at which it attaches, its first and last heights, its cumulative work, a hash of its start and end contexts, a Keccak Merkle root over its header hashes, its relayer, and one jump pointer (7.3).
+Headers are relayed in runs of 1 to 2,016. For each run it stores the hash of its context after every 144 headers, its parent run, the height at which it attaches, its first and last heights, its cumulative work, a hash of its start and end contexts, a Keccak Merkle root over its header hashes, its relayer, and one jump pointer (7.3).
 
 ### 7.2 `extend`
 
-`extend(parentRun, attach, context, parentHeaders, headers)` is open to anyone. If `attach` is the parent run's last height, the caller supplies the context there, which must hash to the stored end context. If `attach` is inside the parent run (a fork), the caller supplies the parent's start context and all of the parent's headers; the contract replays them up to `attach`, so a fork needs no stored copy of any header.
+`extend(parentRun, attach, context, parentHeaders, headers)` is open to anyone. If `attach` is the parent run's last height, the caller supplies the context there, which must hash to the stored end context. If `attach` is inside the parent run (a fork), the caller supplies a stored context at or below `attach` (the run's start, or one of the checkpoints stored every 144 headers) and the parent's headers from there to the next stored context. The contract replays them, takes the context at `attach` on the way, and requires the replay to end exactly on the next stored context, which pins every replayed header. A fork therefore resends at most 144 parent headers: measured, about 0.75 million gas of execution for a fork near the end of a full run, against 14 million when the whole run had to be resent.
 
 For each new header the contract checks:
 
@@ -163,7 +165,7 @@ The contract keeps one timestamp, `lastSwitch`. It is set to `block.timestamp` w
 
 ### 7.5 Cost
 
-Measured: about 5,200 gas of execution per header, about 6,500 with calldata. A full run of 2,016 headers costs about 13 million gas and fits in one transaction. Bitcoin produces about 52,600 headers a year: about 342 million gas, or about $83 at 0.17 gwei and ETH at $1,433 (8 December 2026), and about $4,900 if fees sat at 10 gwei all year.
+Measured: a full run of 2,016 headers costs about 13.5 million gas of execution, about 6,700 a header, or about 8,000 a header with calldata, and fits in one transaction. Bitcoin produces about 52,600 headers a year: about 420 million gas, or about $100 at 0.17 gwei and ETH at $1,433 (8 December 2026), and about $6,000 if fees sat at 10 gwei all year.
 
 ## 8. Claims
 
@@ -335,12 +337,12 @@ One series: 3 million USDC of collateral, a true spend in month 11, no header re
 |---|---|
 | Bounty pool (0.10% of 3 million) | 3,000 USDC |
 | Headers to relay | about 48,200 |
-| Gas, at about 6,500 each (measured) | about 313 million |
-| Cost at 1 gwei | about 0.31 ETH, about $630 |
-| Cost at 10 gwei | about 3.1 ETH, about $6,300 |
+| Gas, at about 8,000 each (measured) | about 385 million |
+| Cost at 1 gwei | about 0.39 ETH, about $770 |
+| Cost at 10 gwei | about 3.9 ETH, about $7,700 |
 | Relay refund at 0.02 USDC a header | about 960 USDC |
 
-At 1 gwei the pool covers the proof about five times over. At 10 gwei it falls short by about half, and the proof then leans on YES holders, whose own positions in such a series far exceed the cost. A series much below 3 million USDC relies on YES holders acting in their own interest.
+At 1 gwei the pool covers the proof about four times over. At 10 gwei it falls short by more than half, and the proof then leans on YES holders, whose own positions in such a series far exceed the cost. A series much below 3 million USDC relies on YES holders acting in their own interest.
 
 ### 11.4 Capacity
 
@@ -405,14 +407,16 @@ You do not trust an oracle, a bridge or the deployer. Nobody decides the outcome
 
 **Measured so far (contracts/test)**
 
-1. Header relay: about 5,200 gas of execution per header; a full 2,016-header run, about 13 million gas with calldata.
-2. `openClaim` for the real block-170 spend: about 326,000 gas; the signature check alone, about 155,000.
-3. Ancestry over 400 runs: about 29,000 gas.
-4. Mint, merge and redeem against a stand-in for Aave: about 380,000, 170,000 and 150,000 gas.
+1. Header relay: a full 2,016-header run, about 13.5 million gas of execution; about 8,000 a header with calldata.
+2. `openClaim` for the real block-170 spend: about 320,000 gas; the signature check alone, about 72,000.
+3. Large transactions: 97 kB with 850 inputs, about 5.2 million gas for one input and 6.8 million for 20; the ceiling for one claim is about 165 kB.
+4. A fork from inside a full run: about 0.75 million gas of execution.
+5. Ancestry over 400 runs: about 29,000 gas.
+6. Mint, merge and redeem against a stand-in for Aave: about 380,000, 170,000 and 150,000 gas.
 
 **Must still be measured**
 
-1. `openClaim` for the worst case: a 1 MB transaction with the maximum number of inputs, once `uploadTx` exists.
+1. `openClaim` for transactions above 165 kB, once `uploadTx` exists.
 2. Mint, merge and redeem with the real Aave calls, on a mainnet fork.
 
 **Must be tested**
@@ -459,6 +463,7 @@ function extend(uint256 parentRun, uint32 attach, Ctx calldata ctx, bytes callda
 function isUnder(uint256 run, uint256 height, uint256 tip) external view returns (bool);
 function headerInRun(uint256 run, uint256 height, bytes calldata header, bytes32[] calldata branch) external view returns (bytes32);
 function best() external view returns (uint256);
+function checkpointCtx(uint256 run, uint256 k) external view returns (bytes32); // context after k x 144 headers
 function bestHeight() external view returns (uint256);
 function lastSwitch() external view returns (uint256);
 

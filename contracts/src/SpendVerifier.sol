@@ -53,6 +53,7 @@ library SpendVerifier {
     {
         if (btcTx.length == 64) revert SixtyFourBytes();
         BtcLib.Tx memory t = BtcLib.parse(btcTx);
+        BtcLib.Blank memory blanked = BtcLib.blank(btcTx, t);
         leaves = new bytes32[](proofs.length);
         for (uint256 k = 0; k < proofs.length; k++) {
             InputProof memory p = proofs[k];
@@ -68,7 +69,10 @@ library SpendVerifier {
             } else {
                 scriptCode = p.pkhForm ? BtcLib.p2pkhScript(p.pubkey) : BtcLib.p2pkScript(p.pubkey);
             }
-            if (!BtcLib.verifyInput(btcTx, t, p.inputIndex, p.sigPushOffset, p.pubkey, scriptCode)) revert BadSignature();
+            bool ok = BtcLib.verifyInputWith(
+                btcTx, t, blanked, p.inputIndex, p.sigPushOffset, p.pubkey, scriptCode, kind == Kind.KEY
+            );
+            if (!ok) revert BadSignature();
         }
     }
 

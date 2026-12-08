@@ -99,6 +99,11 @@ def build() -> dict[str, bytes]:
     while ok(bad := header(sha256d(A[-1]), b"\x22" * 32, T0 + 40, n)):
         n += 1
 
+    # a full 2,016-header run after A, and a fork from inside it near its end (worst-case replay)
+    F = chain(sha256d(A[-1]), T0 + 1000, 2016, lambda i: hashlib.sha256(b"F" + i.to_bytes(2, "little")).digest())
+    G = chain(sha256d(F[1999]), T0 + 5000, 30, tagged(b"G"))
+    files["reg_full.bin"] = b"".join(F)
+    files["reg_fullfork.bin"] = b"".join(G)
     files["reg_a.bin"] = b"".join(A)
     files["reg_b.bin"] = b"".join(B)
     files["reg_c.bin"] = b"".join(C)

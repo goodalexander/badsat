@@ -138,8 +138,16 @@ library BtcLib {
         else { wByte(w, 0xff); wLE(w, v, 8); }
     }
 
+    /// @dev Bulk copy with MCOPY (EIP-5656). Bounds are checked here because MCOPY does not.
     function wCopy(W memory w, bytes memory src, uint256 from, uint256 to) private pure {
-        for (uint256 i = from; i < to; i++) w.buf[w.n++] = src[i];
+        bytes memory buf = w.buf;
+        uint256 n = w.n;
+        if (to < from || to > src.length || n + (to - from) > buf.length) revert BadTx();
+        uint256 len = to - from;
+        assembly ("memory-safe") {
+            mcopy(add(add(buf, 32), n), add(add(src, 32), from), len)
+        }
+        w.n = n + len;
     }
 
     function wBytes(W memory w, bytes memory src) private pure {
@@ -162,6 +170,11 @@ library BtcLib {
         if (base == 3 && i >= t.outs.length) {
             // The SIGHASH_SINGLE bug: the message is uint256(1), little-endian.
             return bytes32(uint256(1) << 248);
+        }
+        // The buffer is scratch: free it on return, so proving many inputs does not grow memory.
+        uint256 fmp;
+        assembly ("memory-safe") {
+            fmp := mload(0x40)
         }
         W memory w = W(new bytes(b.length + scriptCode.length + 32 + 9 * t.outs.length), 0);
         wCopy(w, b, 0, 4); // version
@@ -191,10 +204,13 @@ library BtcLib {
         wLE(w, hashType, 4);
         bytes memory out = w.buf;
         uint256 n = w.n;
-        assembly {
+        assembly ("memory-safe") {
             mstore(out, n)
         }
-        return sha256d(out);
+        h = sha256d(out);
+        assembly ("memory-safe") {
+            mstore(0x40, fmp)
+        }
     }
 
     function _wInput(W memory w, bytes memory b, Input memory inp, bytes memory script, uint32 seq) private pure {
@@ -293,17 +309,106 @@ library BtcLib {
         pure
         returns (bool)
     {
+        return verifyInputWith(b, t, blank(b, t), i, sigPushOffset, pubkey, scriptCode, false);
+    }
+
+    /// @notice As `verifyInput`, reusing a blanked copy of the transaction across inputs.
+    /// @param noSingleBug refuse the SIGHASH_SINGLE case whose message is the constant 1. A signature
+    /// over that constant fits any transaction, so it proves key use only when the spent outpoint is
+    /// pinned by other means (an OUTPUT series), not in a KEY series.
+    function verifyInputWith(
+        bytes memory b,
+        Tx memory t,
+        Blank memory k,
+        uint256 i,
+        uint256 sigPushOffset,
+        bytes memory pubkey,
+        bytes memory scriptCode,
+        bool noSingleBug
+    ) internal pure returns (bool) {
         Input memory inp = t.ins[i];
         uint256 end = inp.scriptStart + inp.scriptLen;
         if (sigPushOffset < inp.scriptStart) revert BadPush();
         (uint256 start, uint256 len) = readPush(b, sigPushOffset, end);
         if (len < 9) revert BadSig();
         bytes memory der = new bytes(len - 1);
-        for (uint256 k = 0; k < len - 1; k++) der[k] = b[start + k];
+        for (uint256 j = 0; j < len - 1; j++) der[j] = b[start + j];
         uint32 hashType = uint8(b[start + len - 1]);
         (uint256 r, uint256 s) = parseDER(der);
-        bytes32 m = legacySighash(b, t, i, scriptCode, hashType);
+        uint256 base = hashType & 0x1f;
+        if (noSingleBug && base == 3 && i >= t.outs.length) revert BadSig();
+        bytes32 m = (hashType & 0x80) == 0 && base != 2 && base != 3
+            ? sighashAll(k, i, scriptCode, hashType)
+            : legacySighash(b, t, i, scriptCode, hashType);
         return verify(m, r, s, keyAddress(pubkey));
+    }
+
+    // ---------------------------------------------------------------- fast signature hash
+
+    /// @notice The transaction with every input script emptied, and where each emptied
+    /// script's length byte sits. Built once; every ALL-type signature hash is a splice of it.
+    struct Blank {
+        bytes buf;
+        uint256[] pos;
+    }
+
+    function blank(bytes memory b, Tx memory t) internal pure returns (Blank memory k) {
+        uint256 n = t.ins.length;
+        uint256 size = b.length;
+        for (uint256 j = 0; j < n; j++) {
+            Input memory inp = t.ins[j];
+            size -= inp.scriptLen + (inp.scriptStart - inp.prevoutStart - 36) - 1;
+        }
+        W memory w = W(new bytes(size), 0);
+        k.pos = new uint256[](n);
+        wCopy(w, b, 0, t.ins[0].prevoutStart); // version and input count
+        for (uint256 j = 0; j < n; j++) {
+            Input memory inp = t.ins[j];
+            wCopy(w, b, inp.prevoutStart, inp.prevoutStart + 36);
+            k.pos[j] = w.n;
+            wByte(w, 0);
+            uint256 seq = inp.scriptStart + inp.scriptLen;
+            wCopy(w, b, seq, seq + 4);
+        }
+        wCopy(w, b, t.outsStart, b.length); // outputs and locktime
+        if (w.n != size) revert BadTx();
+        k.buf = w.buf;
+    }
+
+    /// @notice Legacy signature hash for a hash type that behaves as ALL (no ANYONECANPAY, not
+    /// NONE or SINGLE): the blanked transaction with `scriptCode` spliced in at input `i`.
+    function sighashAll(Blank memory k, uint256 i, bytes memory scriptCode, uint32 hashType)
+        internal
+        pure
+        returns (bytes32 h)
+    {
+        if (scriptCode.length >= 0xfd) revert BadTx();
+        uint256 fmp;
+        assembly ("memory-safe") {
+            fmp := mload(0x40)
+        }
+        bytes memory src = k.buf;
+        uint256 p = k.pos[i];
+        uint256 sl = scriptCode.length;
+        bytes memory m = new bytes(src.length + sl + 4);
+        assembly ("memory-safe") {
+            let d := add(m, 32)
+            let s := add(src, 32)
+            mcopy(d, s, p)
+            mstore8(add(d, p), sl)
+            mcopy(add(d, add(p, 1)), add(scriptCode, 32), sl)
+            let rest := sub(mload(src), add(p, 1))
+            mcopy(add(d, add(p, add(1, sl))), add(s, add(p, 1)), rest)
+            let o := add(d, add(add(p, add(1, sl)), rest))
+            mstore8(o, and(hashType, 0xff))
+            mstore8(add(o, 1), and(shr(8, hashType), 0xff))
+            mstore8(add(o, 2), and(shr(16, hashType), 0xff))
+            mstore8(add(o, 3), and(shr(24, hashType), 0xff))
+        }
+        h = sha256d(m);
+        assembly ("memory-safe") {
+            mstore(0x40, fmp)
+        }
     }
 
     // ---------------------------------------------------------------- headers

@@ -19,6 +19,9 @@ contract HeaderStore {
     error DuplicateRun();
 
     uint256 public constant MAX_RUN = 2016;
+    /// Inside a run, the context is stored every CHECKPOINT headers, so a fork from inside a run
+    /// resends at most CHECKPOINT parent headers, never the whole run.
+    uint256 public constant CHECKPOINT = 144;
     uint256 public constant MAX_FUTURE = 2 hours;
     uint256 internal constant TARGET_TIMESPAN = 14 days;
     uint256 internal constant RETARGET_INTERVAL = 2016;
@@ -57,6 +60,8 @@ contract HeaderStore {
     uint256 public best; // run with the most cumulative work at its end
     uint256 public lastSwitch; // when the best chain last changed to a non-descendant
     mapping(bytes32 => bool) private seenChild;
+    /// run => k => hash of the context after the run's first k * CHECKPOINT headers
+    mapping(uint256 => mapping(uint256 => bytes32)) public checkpointCtx;
 
     event Extended(uint256 indexed run, uint256 indexed parent, uint256 startHeight, uint256 endHeight, address relayer);
     event BestChanged(uint256 indexed run, bool switched);
@@ -88,9 +93,11 @@ contract HeaderStore {
     // ---------------------------------------------------------------- relaying
 
     /// @notice Relay headers that attach to `parentRun` at height `attach`.
-    /// @param ctx the context at `attach`. If `attach` is the parent's end, it must
-    /// hash to the parent's end context. Otherwise it is the parent's start
-    /// context, and `parentHeaders` must be all of the parent's headers.
+    /// @param ctx the context at `attach`, if `attach` is the parent's end: it must hash to the
+    /// parent's end context. Otherwise (a fork from inside the parent) it is the parent's start
+    /// context or one of its stored checkpoints at or below `attach`, and `parentHeaders` are the
+    /// parent's headers from there to the next checkpoint or the parent's end. The replay must
+    /// reproduce that stored context exactly, which pins every replayed header.
     function extend(uint256 parentRun, uint32 attach, Ctx calldata ctx, bytes calldata parentHeaders, bytes calldata headers)
         external
         returns (uint256 id)
@@ -106,19 +113,7 @@ contract HeaderStore {
         if (attach == p.endHeight) {
             if (keccak256(abi.encode(ctx)) != p.endCtx) revert BadContext();
         } else {
-            if (parentRun == 0 || keccak256(abi.encode(ctx)) != p.startCtx) revert BadContext();
-            uint256 pn = p.endHeight - p.startHeight + 1;
-            if (parentHeaders.length != pn * 80) revert BadRun();
-            bytes32[] memory hs = new bytes32[](pn);
-            uint256 upto = attach - p.startHeight; // index of the header at `attach`
-            Ctx memory r = ctx;
-            for (uint256 i = 0; i < pn; i++) {
-                _step(r, parentHeaders, i * 80, false); // proof of work was checked when stored
-                hs[i] = r.hash;
-                if (i == upto) c = _copy(r);
-            }
-            if (_merkle(hs) != p.root) revert BadContext();
-            nextInParent = hs[upto + 1];
+            (c, nextInParent) = _replay(parentRun, p, attach, ctx, parentHeaders);
         }
 
         // Refuse a run whose first header is already stored at the same place.
@@ -130,12 +125,13 @@ contract HeaderStore {
 
         bytes32 startCtx = keccak256(abi.encode(c));
         bytes32[] memory leaves = new bytes32[](n);
+        id = runs.length;
         for (uint256 i = 0; i < n; i++) {
             _step(c, headers, i * 80, true);
             leaves[i] = c.hash;
+            if ((i + 1) % CHECKPOINT == 0 && i + 1 < n) checkpointCtx[id][(i + 1) / CHECKPOINT] = keccak256(abi.encode(c));
         }
 
-        id = runs.length;
         uint32 jmp = _jumpFor(parentRun);
         runs.push(
             Run({
@@ -164,6 +160,39 @@ contract HeaderStore {
         }
     }
 
+
+    /// @dev Replay part of run `pr` to find the context at `attach` and the parent's own next header.
+    /// Starts from an authenticated context and must end on the next stored one.
+    function _replay(uint256 pr, Run storage p, uint32 attach, Ctx calldata ctx, bytes calldata hs)
+        internal
+        view
+        returns (Ctx memory c, bytes32 nextInParent)
+    {
+        if (pr == 0) revert BadContext();
+        bytes32 h0 = keccak256(abi.encode(ctx));
+        uint256 j0; // parent headers already applied in `ctx`
+        if (ctx.height + 1 == p.startHeight) {
+            if (h0 != p.startCtx) revert BadContext();
+        } else {
+            if (ctx.height < p.startHeight) revert BadContext();
+            j0 = ctx.height - p.startHeight + 1;
+            if (j0 % CHECKPOINT != 0 || checkpointCtx[pr][j0 / CHECKPOINT] != h0) revert BadContext();
+        }
+        uint256 pn = p.endHeight - p.startHeight + 1;
+        uint256 jEnd = (j0 / CHECKPOINT + 1) * CHECKPOINT;
+        if (jEnd > pn) jEnd = pn;
+        uint256 a = attach - p.startHeight; // index of the parent's header at `attach`
+        if (attach < ctx.height || a + 1 >= jEnd || hs.length != (jEnd - j0) * 80) revert BadRun();
+        Ctx memory r = ctx;
+        if (attach == ctx.height) c = _copy(r);
+        for (uint256 i = 0; i < jEnd - j0; i++) {
+            _step(r, hs, i * 80, false); // proof of work was checked when stored
+            if (j0 + i == a) c = _copy(r);
+            if (j0 + i == a + 1) nextInParent = r.hash;
+        }
+        bytes32 endHash = keccak256(abi.encode(r));
+        if (jEnd == pn ? endHash != p.endCtx : endHash != checkpointCtx[pr][jEnd / CHECKPOINT]) revert BadContext();
+    }
 
     /// @dev Apply the header at byte offset `off` of `hs` to `c`, in place, allocating no memory.
     function _step(Ctx memory c, bytes calldata hs, uint256 off, bool check) internal view {
