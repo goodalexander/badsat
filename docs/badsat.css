@@ -287,3 +287,30 @@ details.toc[open] > summary::after { content: " \2212"; }
   .proofs .row__t { grid-column: 1 / -1; }
 }
 .tx__sigshort { font-size: clamp(16px, 1.6vw, 22px); }
+
+/* ---------- business model ---------- */
+.tbl.vs { font-size: 15.5px; }
+.tbl.vs th { font-size: 12px; }
+.tbl.vs th.us { color: var(--red); }
+.tbl.vs td:first-child { width: 17%; }
+.tbl.vs td { width: 27.6%; }
+.tbl.vs td.us { background: #fffdf6; padding-left: 12px; border-left: 2px solid var(--red); }
+.tbl.vs th.us { padding-left: 12px; }
+.tbl.vs .n { font: 500 14.5px var(--mono); }
+.tbl.rev td.n { font-size: 15px; }
+@media (max-width: 480px) {
+  .tbl.cards.vs td { width: auto; display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); column-gap: .6rem; }
+  .tbl.cards.vs td:first-child { display: block; }
+  .tbl.cards.vs td[data-label]:not([data-label=""])::before { min-width: 0; padding-top: 3px; }
+  .tbl.cards.vs td.us { background: none; border-left: 0; padding-left: 0; }
+  .tbl.cards.vs td.us::before { color: var(--red); }
+  .tbl.cards.rev tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tbl.cards.rev td:first-child { grid-column: 1 / -1; }
+  .tbl.cards.rev td.n { text-align: left; }
+  .tbl.cards.rev td[data-label]::before { display: block; min-width: 0; }
+}
+.tbl.vs .v .n { font: 500 14.5px var(--mono); }
+@media (max-width: 480px) {
+  .tbl.cards.vs td { grid-template-columns: 5.6rem minmax(0, 1fr); column-gap: .5rem; }
+  .tbl.cards.vs tbody tr:first-child { border-top: 1px solid var(--ink); }
+}

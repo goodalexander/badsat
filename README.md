@@ -25,6 +25,8 @@ Read the explainer at **[goodalexander.com/badsat](https://goodalexander.com/bad
 
 You deposit 1.001 USDC and receive one YES and one NO token: 1 USDC of collateral, and 0.001 for the bounty that pays whoever proves a YES. Collateral earns interest on Aave v3. Winners get 75% of the interest and the protocol 25%. There is no owner, no upgrade and no pause. A guardian can do exactly one thing: move collateral out of Aave into plain USDC.
 
+**The business model.** Polymarket and Kalshi charge a fee on every trade: rate × contracts × price × (1 − price), at a rate of 0.01 and 0.07 respectively. badsat charges nothing to trade or enter. The protocol earns 25% of the interest on locked collateral: about $95,000 a year on $10 million at a 3.8% Aave rate. The page has the full comparison.
+
 The full rules are in [`spec/badsat-spec.md`](spec/badsat-spec.md).
 
 ## What is in this repository

@@ -26,5 +26,6 @@ One scoring run costs about $0.09.
 | r9 | 82 | Larger diagram text, compressed phone diagrams |
 | r10 | 85 | Separate arrow landings in the pointer diagram |
 | r11 | 82 | Figures aligned to the masthead, tighter phone panels, bracketed 24-hour hold |
+| r13 | 82 | New section: the business model, against Polymarket and Kalshi |
 
 The model's scores move by about three points between runs of the same page, so treat changes smaller than that as noise.

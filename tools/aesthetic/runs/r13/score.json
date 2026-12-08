@@ -1,0 +1,74 @@
+{
+ "scores": {
+  "house_match": 9,
+  "typography": 8,
+  "diagrams": 8,
+  "layout": 8,
+  "phone": 8,
+  "polish": 8
+ },
+ "overall": 82,
+ "verdict": "The visible seams are in the wide-exhibit grid and the phone tables, which are harder to scan than the surrounding article.",
+ "fixes": [
+  {
+   "severity": "high",
+   "where": "badsat-phone-05.png and badsat-phone-06.png \u2014 Exhibit 4 comparison table",
+   "problem": "The repeated platform labels reserve roughly a third of the width, forcing long values into narrow wraps and making the comparison span more than a screen.",
+   "fix": "Keep the row-by-row mobile layout, but use `grid-template-columns: 5.5rem minmax(0, 1fr); column-gap: 0.5rem` for each label/value pair. Trim repeated wording in the fee and custody cells, and add the same top hairline used on desktop so the first group has a clear entry edge."
+  },
+  {
+   "severity": "medium",
+   "where": "badsat-desktop-01.png, badsat-desktop-02.png and badsat-desktop-05.png \u2014 wide exhibits and captions",
+   "problem": "Captions are a prose column wide but start at the outer figure edge, so the eye jumps left for the caption and back to center for the next paragraph.",
+   "fix": "Keep the exhibits wide, but set their `figcaption` to the article's existing prose max-width with `margin-inline: auto`. Use a consistent 12\u201316px figure-to-caption gap, including under the Exhibit 4 table in badsat-desktop-04.png."
+  },
+  {
+   "severity": "medium",
+   "where": "badsat-phone-07.png through badsat-phone-09.png \u2014 Exhibit 5 timeline and Exhibit 6 pointer diagram",
+   "problem": "The vertical redraws fit the column, but the small mono annotations and compressed day and run labels make the reader slow down to decode them.",
+   "fix": "Set explanatory callouts in Jost at 14px with 1.35 line-height at 390px. Keep IBM Plex Mono for day ticks, run identifiers and legend keys, at no less than 12px rendered. Give the mobile SVGs more height or use HTML callouts rather than shrinking the type to fit."
+  },
+  {
+   "severity": "medium",
+   "where": "badsat-phone-04.png \u2014 Exhibit 3 interest and payout rows",
+   "problem": "The value 'in kind' drops to a line by itself, while neighboring rows alternate between right-aligned values and stacked values without a clear pattern.",
+   "fix": "Use `grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0.75rem` for short numeric and bounty values. Move 'in kind' into its explanatory sentence and let that row span both columns."
+  },
+  {
+   "severity": "medium",
+   "where": "badsat-desktop-07.png and badsat-desktop-08.png \u2014 machine-checked rules band",
+   "problem": "The dark band introduces an inset content edge that aligns with neither the masthead nor the wide exhibits, and its introductory paragraph uses a third reading measure.",
+   "fix": "Use the shared site container for the band heading, rules and two-column proof grid. Cap the introductory paragraph at the article's existing prose max-width, and retain the single-column phone layout."
+  },
+  {
+   "severity": "low",
+   "where": "badsat-phone-01.png \u2014 Contents disclosure",
+   "problem": "The small inline plus makes the full-width ruled row look like a label rather than a control.",
+   "fix": "Make the entire `summary` row the hit target with `min-height: 44px`, align the plus to the right edge, and switch it to a minus when `details[open]`."
+  }
+ ],
+ "model": "openai/gpt-6.2-sol",
+ "usage": {
+  "prompt_tokens": 36866,
+  "completion_tokens": 991,
+  "total_tokens": 37857,
+  "cost": 0.1020735,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 36863,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.1020735,
+   "upstream_inference_prompt_cost": 0.0921635,
+   "upstream_inference_completions_cost": 0.00991
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 102,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ }
+}
